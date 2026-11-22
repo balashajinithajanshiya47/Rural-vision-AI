@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuralVision AI — Quality-Gated Edge Diabetic Retinopathy Screening</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
+      color: #fff;
+      padding: 48px 24px;
+    }
+    .container { max-width: 1080px; margin: auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px 0; font-size: 34px; letter-spacing: -0.5px; }
+    .subtitle { font-size: 17px; color: #cbd5e1; max-width: 760px; margin: 0 0 24px 0; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: #38bdf8; color: #0f172a; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+    section { padding: 36px 24px; }
+    h2 { font-size: 23px; margin: 0 0 8px 0; color: var(--ink); }
+    .sec-desc { color: var(--muted); margin: 0 0 22px 0; font-size: 15px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: -28px;
+      padding: 0 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .kpi-label { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Interactive Demo Simulator */
+    .sim-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .triage-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+    .banner-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .banner-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+    @media (max-width: 780px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 8px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .eye-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; font-size: 14px; }
+    .eye-row:last-child { border-bottom: none; }
+    .tag-uncertain { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .tag-red { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .tag-amber { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+    .tag-green { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+
+    pre.report-out {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      margin: 0;
+      min-height: 280px;
+    }
+
+    /* Gallery Tabs */
+    .gallery-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .gallery-frame img {
+      max-width: 100%;
+      max-height: 540px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      margin-top: 14px;
+    }
+    .caption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 13px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="badge">IIT STARTUP EXPO PROTOTYPE &bull; TRL 4 CLINICAL EDGE AI</div>
+    <h1>RuralVision AI</h1>
+    <p class="subtitle">
+      Quality-Gated, Uncertainty-Aware &amp; Explainable Diabetic Retinopathy Triage for Rural Primary Health Centres (PHCs)
+    </p>
+    <div class="hero-actions">
+      <a href="#interactive-demo" class="btn btn-primary">Try Interactive Clinical Triage</a>
+      <a href="#proof-gallery" class="btn btn-outline">Inspect MATLAB UI &amp; Referral Slip</a>
+      <a href="https://github.com/balashajinithajanshiya47/Rural-vision-AI" target="_blank" class="btn btn-outline">View GitHub Source Code</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">100.0%</div>
+      <div class="kpi-label">Degraded Field Safety Rate</div>
+      <div class="kpi-sub">Zero silent false negatives under low-light &amp; motion blur (vs. 79.9% raw CNN)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">92.2%</div>
+      <div class="kpi-label">Referable DR Sensitivity</div>
+      <div class="kpi-sub">Internal prototype evaluation across N = 299 retinal scans</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">0 Backlog</div>
+      <div class="kpi-label">5-PHC Hub Queue Load</div>
+      <div class="kpi-sub">Simulink digital twin eliminates ~2,100 unreviewed scans/day</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">&#8377;0 Capex</div>
+      <div class="kpi-label">Hardware-Agnostic Edge</div>
+      <div class="kpi-sub">Runs offline on existing clinic laptops + low-cost fundus cameras</div>
+    </div>
+  </div>
+</div>
+
+<section id="interactive-demo">
+  <div class="container">
+    <h2>Interactive Clinical Triage &amp; Tamil Report Simulator</h2>
+    <p class="sec-desc">
+      Test how RuralVision AI combines bilateral fundus grading, uncertainty gating (&lt;55% confidence), systemic vitals (HbA1c/BP), and native Tamil patient guidance.
+    </p>
+
+    <div class="sim-box">
+      <div class="controls">
+        <div>
+          <strong style="font-size:13px;display:block;margin-bottom:6px;">1. Select Patient Camp Case:</strong>
+          <div class="pill-group">
+            <button class="pill active" id="case1Btn" onclick="selectCase(1)">Case A: Ramesh Kumar (Bilateral + Uncertainty Gate)</button>
+            <button class="pill" id="case2Btn" onclick="selectCase(2)">Case B: Lakshmi Devi (Systemic Escalation)</button>
+          </div>
+        </div>
+        <div>
+          <strong style="font-size:13px;display:block;margin-bottom:6px;">2. Patient Report Language:</strong>
+          <div class="pill-group">
+            <button class="pill active" id="langEnBtn" onclick="selectLang('en')">English</button>
+            <button class="pill" id="langTaBtn" onclick="selectLang('ta')">Tamil (&#2980;&#2990;&#3007;&#2996;&#3021;)</button>
+            <button class="pill" id="langTgBtn" onclick="selectLang('tg')">Tanglish</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="triageBanner" class="triage-banner banner-red"></div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="card">
+            <h3>Patient &amp; Systemic Risk Profile</h3>
+            <div id="patientMeta" style="font-size:14px;"></div>
+          </div>
+          <div class="card">
+            <h3>Bilateral AI &amp; Uncertainty Gate</h3>
+            <div id="eyeFindings"></div>
+          </div>
+          <div class="card">
+            <h3>Human-in-the-Loop Verification</h3>
+            <div id="doctorMeta" style="font-size:13px;"></div>
+          </div>
+        </div>
+
+        <div>
+          <pre id="reportBox" class="report-out"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proof-gallery" style="padding-top:10px;">
+  <div class="container">
+    <h2>Prototype Screenshots &amp; Clinical Benchmarks</h2>
+    <p class="sec-desc">Actual outputs generated directly from our MATLAB R2026a desktop application and validation suite.</p>
+
+    <div class="gallery-frame">
+      <div class="pill-group" style="justify-content:center;">
+        <button class="pill active" onclick="showImg('assets/ui_demo.png', 'Main MATLAB Clinical Interface: Bilateral screening, Grad-CAM explainability, Uncertainty Gate, and Auto-Triage.', this)">1. Main MATLAB UI</button>
+        <button class="pill" onclick="showImg('assets/referral_slip.png', 'Printable Clinical Referral Slip (RV-2026-2264): Includes EHR verification QR badge, uncertainty warning, Grad-CAM overlay, and ophthalmologist sign-off.', this)">2. Clinical Referral Slip</button>
+        <button class="pill" onclick="showImg('assets/camp_dashboard.png', 'Offline Camp Triage & Hub Sync Dashboard: Auto-sorts rural patients by RED/AMBER/GREEN urgency for district specialist review.', this)">3. Camp Triage Dashboard</button>
+        <button class="pill" onclick="showImg('assets/stress_benchmark.png', 'Field Degradation Stress-Test (N = 299): Quality Gate + CLAHE restores 100.0% safety under low-light and motion-blur conditions.', this)">4. Stress-Test Benchmark</button>
+      </div>
+      <img id="galleryImg" src="assets/ui_demo.png" alt="RuralVision AI Prototype Output" />
+      <div id="galleryCaption" class="caption">
+        Main MATLAB Clinical Interface: Bilateral screening, Grad-CAM explainability, Uncertainty Gate, and Auto-Triage.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px;">
+  <div class="container">
+    <h2>Rural Field Degradation Stress-Test Summary (N = 299)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Evaluation Condition</th>
+          <th>Unprotected Raw CNN Safety</th>
+          <th>RuralVision AI (Quality Gate + CLAHE)</th>
+          <th>Clinical Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Clean Clinic Baseline</strong></td>
+          <td>89.6% Referable Accuracy</td>
+          <td>89.6% Referable Accuracy</td>
+          <td>Zero regression with Grad-CAM &amp; uncertainty gating</td>
+        </tr>
+        <tr>
+          <td><strong>Low-Light Capture (45% Dimming)</strong></td>
+          <td>79.9% (20.1% silent misses)</td>
+          <td><strong>100.0% Safety Rate</strong></td>
+          <td>Lab-space CLAHE + illumination gate prevents false clearances</td>
+        </tr>
+        <tr>
+          <td><strong>Motion-Blur Capture (Handheld Shake)</strong></td>
+          <td>92.2% (7.8% silent misses)</td>
+          <td><strong>100.0% Safety Rate</strong></td>
+          <td>Laplacian focus gate coaches operator to stabilize &amp; recapture</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  RuralVision AI &bull; Built in MATLAB &amp; Simulink &bull; Internal Prototype Evaluation (Not Yet Prospectively Clinically Validated)
+</footer>
+
+<script>
+  const cases = {
+    1: {
+      bannerClass: "banner-red",
+      bannerText: "RED - URGENT REFERRAL (< 2 Weeks)  ||  Worse Eye: Proliferative DR (Right Eye)",
+      patientHTML: "<strong>ID:</strong> RV-2026-2264 &nbsp;|&nbsp; <strong>Name:</strong> Ramesh Kumar (58 yrs)<br><strong>Diabetes:</strong> 12.0 yrs &nbsp;|&nbsp; <strong>HbA1c:</strong> 8.9% &nbsp;|&nbsp; <strong>BP:</strong> 148/92 mmHg<br><strong>Previous History:</strong> Mild NPDR (2025-11-15) &rarr; Rapid Progression",
+      eyesHTML: `
+        <div class="eye-row"><span><strong>Left Eye:</strong> Acceptable (Focus 0.0002)</span><span class="tag-uncertain">UNCERTAIN (40.1%) - Refer</span></div>
+        <div class="eye-row"><span><strong>Right Eye:</strong> Acceptable (Focus 0.0005)</span><span class="tag-red">Proliferative DR (99.7%)</span></div>
+      `,
+      doctorHTML: "<strong>Status:</strong> Confirmed &mdash; Dr. K. Subramanian (Hub Ophthalmologist)<br><strong>Follow-Up Date:</strong> 2026-12-06 &nbsp;|&nbsp; <strong>Center:</strong> District Hub Eye Hospital",
+      reports: {
+        en: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-2264 | Name: Ramesh Kumar | Age: 58\nDiabetes duration: 12.0 years | HbA1c: 8.9 %\nBlood glucose: 235.0 mg/dL | Blood pressure: 148 / 92 mmHg\n\nLeft Eye: UNCERTAIN (Severe NPDR?) - Refer Specialist (Conf: 40.06%)\nRight Eye: Proliferative DR (Conf: 99.67%)\nWorse Eye: Proliferative DR (Right Eye)\nTriage Urgency: RED - URGENT REFERRAL (< 2 Weeks)\nRecommended Follow-Up Date: 2026-12-06\n\nDoctor Review: Confirmed by Dr. K. Subramanian\nIMPORTANT: AI screening support only. Final diagnosis confirmed by ophthalmologist.`,
+        ta: `RURALVISION AI - கண் விழித்திரை பரிசோதனை அறிக்கை\n\n🔴 சிவப்பு எச்சரிக்கை (RED): உடனடி கண் மருத்துவர் பரிசோதனை அவசியம் (< 2 வாரங்கள்)\n\nநோயாளி ID: RV-2026-2264 | பெயர்: Ramesh Kumar | வயது: 58\nசர்க்கரை நோய் காலம்: 12.0 ஆண்டுகள் | HbA1c: 8.9 %\nஇரத்த சர்க்கரை: 235.0 mg/dL | இரத்த அழுத்தம் (BP): 148 / 92 mmHg\n\nஇடது கண்: UNCERTAIN (Severe NPDR?) - மருத்துவர் ஆய்வு அவசியம் (40.06%)\nவலது கண்: Proliferative DR (நம்பகத்தன்மை: 99.67 %)\nமுன்னுரிமை நிலை: RED - URGENT REFERRAL (< 2 Weeks)\nஅடுத்த பரிசோதனை தேதி: 2026-12-06\n\nமருத்துவர் ஆய்வு: Confirmed (Dr. K. Subramanian)\nமுக்கிய குறிப்பு: இது AI ஆரம்பகட்ட பரிசோதனை முடிவு மட்டுமே; கண் மருத்துவரின் இறுதி ஆலோசனை அவசியம்.`,
+        tg: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-2264 | Name: Ramesh Kumar | Age: 58\nDiabetes duration: 12.0 years | HbA1c: 8.9 %\nBlood pressure: 148 / 92 mmHg\n\nLeft Eye: UNCERTAIN (Severe NPDR?) - Refer Specialist\nRight Eye: Proliferative DR (99.67%)\nTriage Urgency: RED - URGENT REFERRAL (< 2 Weeks)\nFollow-up Date: 2026-12-06\n\nIMPORTANT: Idhu AI screening/support result mattum. Final diagnosis ophthalmologist confirm panna vendum.`
+      }
+    },
+    2: {
+      bannerClass: "banner-amber",
+      bannerText: "AMBER - CLOSE MONITORING (6 Months)  ||  Mild NPDR + Uncontrolled Systemic Multipliers",
+      patientHTML: "<strong>ID:</strong> RV-2026-4108 &nbsp;|&nbsp; <strong>Name:</strong> Lakshmi Devi (64 yrs)<br><strong>Diabetes:</strong> 11.0 yrs &nbsp;|&nbsp; <strong>HbA1c:</strong> 9.6% &nbsp;|&nbsp; <strong>BP:</strong> 162/96 mmHg<br><strong>Previous History:</strong> No DR (2025-10-10)",
+      eyesHTML: `
+        <div class="eye-row"><span><strong>Left Eye:</strong> Acceptable (Focus 0.0004)</span><span class="tag-amber">Mild NPDR (88.4%)</span></div>
+        <div class="eye-row"><span><strong>Right Eye:</strong> Acceptable (Focus 0.0004)</span><span class="tag-green">No Apparent DR (94.2%)</span></div>
+      `,
+      doctorHTML: "<strong>Status:</strong> Confirmed &mdash; Dr. K. Subramanian (Hub Ophthalmologist)<br><strong>Follow-Up Date:</strong> 2027-05-21 &nbsp;|&nbsp; <strong>Action:</strong> Tighten HbA1c &amp; BP control; re-screen in 6 months",
+      reports: {
+        en: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-4108 | Name: Lakshmi Devi | Age: 64\nDiabetes duration: 11.0 years | HbA1c: 9.6 %\nBlood pressure: 162 / 96 mmHg\n\nLeft Eye: Mild NPDR (Conf: 88.40%)\nRight Eye: No Apparent DR (Conf: 94.20%)\nTriage Urgency: AMBER - CLOSE MONITORING (6 Months)\nRecommended Follow-Up Date: 2027-05-21\nClinical Note: Mild NPDR escalated from annual to 6-month review due to HbA1c 9.6% and BP 162/96 mmHg.`,
+        ta: `RURALVISION AI - கண் விழித்திரை பரிசோதனை அறிக்கை\n\n🟡 மஞ்சள் எச்சரிக்கை (AMBER): 6 மாதங்களுக்கு ஒருமுறை தொடர் கண்காணிப்பு அவசியம்\n\nநோயாளி ID: RV-2026-4108 | பெயர்: Lakshmi Devi | வயது: 64\nசர்க்கரை நோய் காலம்: 11.0 ஆண்டுகள் | HbA1c: 9.6 %\nஇரத்த அழுத்தம் (BP): 162 / 96 mmHg\n\nஇடது கண்: Mild NPDR (88.40%) | வலது கண்: No Apparent DR (94.20%)\nஅடுத்த பரிசோதனை தேதி: 2027-05-21\nமுக்கிய குறிப்பு: சர்க்கரை அளவு (HbA1c) மற்றும் இரத்த அழுத்தத்தை கட்டுக்குள் வைக்கவும்.`,
+        tg: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-4108 | Name: Lakshmi Devi | Age: 64\nHbA1c: 9.6 % | BP: 162 / 96 mmHg\n\nLeft Eye: Mild NPDR | Right Eye: No Apparent DR\nTriage Urgency: AMBER - CLOSE MONITORING (6 Months)\nFollow-up Date: 2027-05-21\nNote: HbA1c & BP high-ah irukku; 6 months-la thirumba retina check pannunga.`
+      }
+    }
+  };
+
+  let currentCase = 1;
+  let currentLang = 'en';
+
+  function renderSim() {
+    const c = cases[currentCase];
+    const banner = document.getElementById('triageBanner');
+    banner.className = 'triage-banner ' + c.bannerClass;
+    banner.textContent = c.bannerText;
+    document.getElementById('patientMeta').innerHTML = c.patientHTML;
+    document.getElementById('eyeFindings').innerHTML = c.eyesHTML;
+    document.getElementById('doctorMeta').innerHTML = c.doctorHTML;
+    document.getElementById('reportBox').textContent = c.reports[currentLang];
+  }
+
+  function selectCase(num) {
+    currentCase = num;
+    document.getElementById('case1Btn').classList.toggle('active', num === 1);
+    document.getElementById('case2Btn').classList.toggle('active', num === 2);
+    renderSim();
+  }
+
+  function selectLang(lang) {
+    currentLang = lang;
+    document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+    document.getElementById('langTaBtn').classList.toggle('active', lang === 'ta');
+    document.getElementById('langTgBtn').classList.toggle('active', lang === 'tg');
+    renderSim();
+  }
+
+  function showImg(src, caption, btn) {
+    document.getElementById('galleryImg').src = src;
+    document.getElementById('galleryCaption').textContent = caption;
+    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  renderSim();
+</script>
+
+</body>
+</html>
