@@ -1,426 +1,625 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RuralVision AI — Quality-Gated Edge Diabetic Retinopathy Screening</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #0f4c81;
-      --primary-light: #e0f2fe;
-      --red: #b91c1c;
-      --red-bg: #fef2f2;
-      --amber: #b45309;
-      --amber-bg: #fffbeb;
-      --green: #15803d;
-      --green-bg: #f0fdf4;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%);
-      color: #fff;
-      padding: 48px 24px;
-    }
-    .container { max-width: 1080px; margin: auto; }
-    .badge {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.3);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      margin-bottom: 12px;
-    }
-    h1 { margin: 0 0 10px 0; font-size: 34px; letter-spacing: -0.5px; }
-    .subtitle { font-size: 17px; color: #cbd5e1; max-width: 760px; margin: 0 0 24px 0; }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-    .btn {
-      display: inline-block;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      transition: 0.15s ease;
-    }
-    .btn-primary { background: #38bdf8; color: #0f172a; }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
-    .btn-outline:hover { background: rgba(255,255,255,0.1); }
-
-    section { padding: 36px 24px; }
-    h2 { font-size: 23px; margin: 0 0 8px 0; color: var(--ink); }
-    .sec-desc { color: var(--muted); margin: 0 0 22px 0; font-size: 15px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: -28px;
-      padding: 0 24px;
-    }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
-    }
-    .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); }
-    .kpi-label { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 4px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* Interactive Demo Simulator */
-    .sim-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 4px 16px rgba(15,23,42,0.05);
-    }
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #e2e8f0;
-      margin-bottom: 18px;
-    }
-    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      padding: 7px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #f1f5f9;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--ink);
-    }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .triage-banner {
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 16px;
-    }
-    .banner-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
-    .banner-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
-
-    .sim-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
-    @media (max-width: 780px) { .sim-grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .card h3 { margin: 0 0 8px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
-    .eye-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; font-size: 14px; }
-    .eye-row:last-child { border-bottom: none; }
-    .tag-uncertain { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
-    .tag-red { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
-    .tag-amber { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
-    .tag-green { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
-
-    pre.report-out {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
-      border-radius: 8px;
-      font-family: "Consolas", "Courier New", monospace;
-      font-size: 13px;
-      white-space: pre-wrap;
-      margin: 0;
-      min-height: 280px;
-    }
-
-    /* Gallery Tabs */
-    .gallery-frame {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-    }
-    .gallery-frame img {
-      max-width: 100%;
-      max-height: 540px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      margin-top: 14px;
-    }
-    .caption { font-size: 14px; color: var(--muted); margin-top: 10px; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--surface);
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      font-size: 14px;
-    }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #f1f5f9; font-weight: 700; }
-
-    footer {
-      background: #0f172a;
-      color: #94a3b8;
-      text-align: center;
-      padding: 28px 20px;
-      font-size: 13px;
-      margin-top: 32px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuralVision AI — Last-Mile Eye-Care Coordination Portal</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap");
+  :root {
+    --bg: #F4F7FB; --card: #FFFFFF; --ink: #0F172A; --muted: #475569;
+    --line: #E2E8F0; --brand: #0F766E; --brand2: #0369A1;
+    --red: #DC2626; --amber: #D97706; --green: #16A34A;
+    --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #E6F4F1 0%, #F4F7FB 42%, #F1F5F9 100%);
+    color: var(--ink);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 { font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif; letter-spacing: -0.025em; }
+  .topbar {
+    background: linear-gradient(125deg, #091526 0%, #0F2C4C 55%, #0F6B65 100%);
+    color: #FFF; padding: 20px 28px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 28px rgba(9, 21, 38, 0.18);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 13px; }
+  .logo-mark {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    background: linear-gradient(135deg, #14B8A6, #0EA5E9);
+    display: grid; place-items: center; font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 800; font-size: 15px; color: #FFF;
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 21px; font-weight: 800; }
+  .brand p { margin: 3px 0 0; font-size: 12.5px; color: rgba(226, 232, 240, 0.88); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    color: #F8FAFC; text-decoration: none; backdrop-filter: blur(6px);
+  }
+  .pill-ok { background: rgba(20, 83, 45, 0.85); border-color: #4ADE80; color: #DCFCE7; }
+  .pill-warn { background: rgba(146, 64, 14, 0.78); border-color: #FBBF24; color: #FEF3C7; }
+  .pill-link:hover { background: rgba(255,255,255,0.22); }
+  .wrap { max-width: 1220px; margin: 18px auto 36px; padding: 0 18px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+    padding: 15px 16px; border-top: 4px solid var(--brand); box-shadow: var(--shadow-sm);
+  }
+  .kpi .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748B; letter-spacing: 0.06em; }
+  .kpi .val { font-family: "Plus Jakarta Sans", sans-serif; font-size: 24px; font-weight: 800; margin-top: 5px; color: var(--ink); letter-spacing: -0.03em; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    padding: 6px; background: #E2E8F0; border-radius: 12px;
+  }
+  .tab-btn {
+    border: 1px solid transparent; background: #FFF; color: #334155;
+    font-family: "Inter", sans-serif; font-size: 12.5px; font-weight: 700;
+    padding: 9px 14px; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: #F8FAFC; border-color: #CBD5E1; }
+  .tab-btn.active { background: #0F172A; color: #FFF; border-color: #0F172A; box-shadow: 0 2px 8px rgba(15,23,42,0.18); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .card-hdr {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #EEF2F6;
+  }
+  .card-hdr h2 { margin: 0; font-size: 15.5px; font-weight: 700; color: #0F172A; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid #CBD5E1; background: #FFF; color: #0F172A;
+    font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn-primary { background: #0F766E; color: #FFF; border-color: #0F766E; }
+  .btn-primary:hover { background: #115E59; }
+  .btn-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+  .btn-ta { background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; }
+  .f-pill {
+    font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid #CBD5E1; background: #FFF; color: #334155; cursor: pointer;
+  }
+  .f-pill.active { background: #0F766E; color: #FFF; border-color: #0F766E; }
+  .notice {
+    padding: 11px 14px; border-radius: 11px; font-size: 12px; margin-bottom: 12px;
+    border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; box-shadow: var(--shadow-sm);
+  }
+  .notice-priv { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; border-left: 4px solid #059669; }
+  .notice-alert { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; border-left: 4px solid #DC2626; }
+  .notice-warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; border-left: 4px solid #D97706; }
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  }
+  th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+  th {
+    background: #F8FAFC; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569; border-bottom: 1px solid var(--line);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #F8FAFC; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .t-red { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+  .t-amber { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .t-green { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .t-blue { background: #E0F2FE; color: #075985; border: 1px solid #7DD3FC; }
+  .t-slate { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+  select.stage-sel { padding: 5px 8px; border-radius: 7px; border: 1px solid #94A3B8; font-size: 12px; font-weight: 600; background: #FFF; color: #0F172A; }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+  .cap-card { border: 1px solid var(--line); border-radius: 11px; padding: 15px; background: #FFF; box-shadow: var(--shadow-sm); }
+  .bar-bg { height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 9px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .ev-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #E2E8F0; font-size: 13px; }
+  .ev-row:last-child { border-bottom: none; }
+  .voice-status { font-size: 11.5px; color: #0369A1; font-weight: 700; min-height: 18px; }
+  .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .proof-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #F8FAFC; }
+  .proof-item h3 { margin: 0 0 8px; font-size: 13.5px; color: #0F172A; }
+  .proof-item p { margin: 8px 0 0; font-size: 11.5px; color: #475569; }
+  .proof-img { width: 100%; height: auto; display: block; border-radius: 9px; border: 1px solid #CBD5E1; background: #FFF; }
+  details.exp-box { margin-top: 14px; border: 1px solid #FDE68A; background: #FFFBEB; border-radius: 12px; padding: 12px 15px; }
+  details.exp-box summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #92400E; }
+  .foot { font-size: 11.5px; color: #64748B; text-align: center; margin-top: 20px; }
+  @media print { .tabs, .toolbar, .btn, .voice-status { display: none !important; } body { background: #FFF; } .panel { display: block !important; page-break-inside: avoid; } }
+</style>
 </head>
 <body>
-
-<header>
-  <div class="container">
-    <div class="badge">IIT STARTUP EXPO PROTOTYPE &bull; TRL 4 CLINICAL EDGE AI</div>
-    <h1>RuralVision AI</h1>
-    <p class="subtitle">
-      Quality-Gated, Uncertainty-Aware &amp; Explainable Diabetic Retinopathy Triage for Rural Primary Health Centres (PHCs)
-    </p>
-    <div class="hero-actions">
-      <a href="#interactive-demo" class="btn btn-primary">Try Interactive Clinical Triage</a>
-      <a href="#proof-gallery" class="btn btn-outline">Inspect MATLAB UI &amp; Referral Slip</a>
-      <a href="https://github.com/balashajinithajanshiya47/Rural-vision-AI" target="_blank" class="btn btn-outline">View GitHub Source Code</a>
+<div class="topbar">
+  <div class="brand-wrap">
+    <div class="logo-mark">RV</div>
+    <div class="brand">
+      <h1>RuralVision AI &mdash; Last-Mile Eye-Care Coordination Portal</h1>
+      <p>Offline-First DR Triage &amp; Care Continuity &bull; Camp <span id="campLbl">RV-TN-01</span> &bull; Tirunelveli Rural PHC Catchment</p>
     </div>
   </div>
-</header>
-
-<div class="container">
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-val">100.0%</div>
-      <div class="kpi-label">Degraded Field Safety Rate</div>
-      <div class="kpi-sub">Zero silent false negatives under low-light &amp; motion blur (vs. 79.9% raw CNN)</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val">92.2%</div>
-      <div class="kpi-label">Referable DR Sensitivity</div>
-      <div class="kpi-sub">Internal prototype evaluation across N = 299 retinal scans</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val">0 Backlog</div>
-      <div class="kpi-label">5-PHC Hub Queue Load</div>
-      <div class="kpi-sub">Simulink digital twin eliminates ~2,100 unreviewed scans/day</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val">&#8377;0 Capex</div>
-      <div class="kpi-label">Hardware-Agnostic Edge</div>
-      <div class="kpi-sub">Runs offline on existing clinic laptops + low-cost fundus cameras</div>
-    </div>
+  <div class="badges">
+    <span class="pill pill-ok" id="syncBadge">Sync Queue Active</span>
+    <span class="pill pill-warn">Human-in-the-Loop Triage Aid (Non-Autonomous)</span>
+    <span class="pill">Zero-PII Tokenized Sync</span>
+    <a class="pill pill-link" href="https://github.com/balashajinithajanshiya47/Rural-vision-AI" target="_blank" rel="noopener">GitHub Repo &nearr;</a>
   </div>
 </div>
 
-<section id="interactive-demo">
-  <div class="container">
-    <h2>Interactive Clinical Triage &amp; Tamil Report Simulator</h2>
-    <p class="sec-desc">
-      Test how RuralVision AI combines bilateral fundus grading, uncertainty gating (&lt;55% confidence), systemic vitals (HbA1c/BP), and native Tamil patient guidance.
-    </p>
+<div class="wrap">
+  <div class="kpi-grid" id="topKpis"></div>
 
-    <div class="sim-box">
-      <div class="controls">
-        <div>
-          <strong style="font-size:13px;display:block;margin-bottom:6px;">1. Select Patient Camp Case:</strong>
-          <div class="pill-group">
-            <button class="pill active" id="case1Btn" onclick="selectCase(1)">Case A: Ramesh Kumar (Bilateral + Uncertainty Gate)</button>
-            <button class="pill" id="case2Btn" onclick="selectCase(2)">Case B: Lakshmi Devi (Systemic Escalation)</button>
-          </div>
-        </div>
-        <div>
-          <strong style="font-size:13px;display:block;margin-bottom:6px;">2. Patient Report Language:</strong>
-          <div class="pill-group">
-            <button class="pill active" id="langEnBtn" onclick="selectLang('en')">English</button>
-            <button class="pill" id="langTaBtn" onclick="selectLang('ta')">Tamil (&#2980;&#2990;&#3007;&#2996;&#3021;)</button>
-            <button class="pill" id="langTgBtn" onclick="selectLang('tg')">Tanglish</button>
-          </div>
-        </div>
-      </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tbtn0" onclick="switchTab(0)">1. ASHA Companion &amp; Rescue Queue</button>
+    <button class="tab-btn" id="tbtn1" onclick="switchTab(1)">2. Hospital Capacity &amp; Bottlenecks</button>
+    <button class="tab-btn" id="tbtn2" onclick="switchTab(2)">3. Privacy-Safe Transport Pooling</button>
+    <button class="tab-btn" id="tbtn3" onclick="switchTab(3)">4. Impact, Evidence &amp; Sync Audit</button>
+    <button class="tab-btn" id="tbtn4" onclick="switchTab(4)">5. Clinical AI &amp; Validation Proof</button>
+  </div>
 
-      <div id="triageBanner" class="triage-banner banner-red"></div>
-
-      <div class="sim-grid">
-        <div>
-          <div class="card">
-            <h3>Patient &amp; Systemic Risk Profile</h3>
-            <div id="patientMeta" style="font-size:14px;"></div>
-          </div>
-          <div class="card">
-            <h3>Bilateral AI &amp; Uncertainty Gate</h3>
-            <div id="eyeFindings"></div>
-          </div>
-          <div class="card">
-            <h3>Human-in-the-Loop Verification</h3>
-            <div id="doctorMeta" style="font-size:13px;"></div>
-          </div>
-        </div>
-
-        <div>
-          <pre id="reportBox" class="report-out"></pre>
+  <!-- TAB 0: ASHA QUEUE -->
+  <div class="panel active" id="tab0">
+    <div class="card">
+      <div class="card-hdr">
+        <h2>ASHA Community Outreach &amp; Dropout Rescue Queue</h2>
+        <div class="toolbar">
+          <button class="f-pill active" id="fpALL" data-f="ALL" onclick="setFilter(this.dataset.f)">All Patients</button>
+          <button class="f-pill" id="fpRESCUE" data-f="RESCUE" onclick="setFilter(this.dataset.f)">High Rescue</button>
+          <button class="f-pill" id="fpPENDING" data-f="PENDING" onclick="setFilter(this.dataset.f)">Pending Referrals</button>
+          <button class="f-pill" id="fpDONE" data-f="DONE" onclick="setFilter(this.dataset.f)">Completed / Routine</button>
+          <button class="btn" onclick="exportCohortJson()">Export Offline State JSON</button>
         </div>
       </div>
+      <div class="notice">Interactive Demo: Update any patient outreach stage or transport checkbox below &mdash; Hospital Capacity (Tab 2), Driver Manifests (Tab 3), and Observed Closure KPIs (Tab 4) update live. <span class="voice-status" id="voiceStatus"></span></div>
+      <div style="overflow-x:auto;"><table id="ashaTable"></table></div>
     </div>
   </div>
-</section>
 
-<section id="proof-gallery" style="padding-top:10px;">
-  <div class="container">
-    <h2>Prototype Screenshots &amp; Clinical Benchmarks</h2>
-    <p class="sec-desc">Actual outputs generated directly from our MATLAB R2026a desktop application and validation suite.</p>
-
-    <div class="gallery-frame">
-      <div class="pill-group" style="justify-content:center;">
-        <button class="pill active" onclick="showImg('assets/ui_demo.png', 'Main MATLAB Clinical Interface: Bilateral screening, Grad-CAM explainability, Uncertainty Gate, and Auto-Triage.', this)">1. Main MATLAB UI</button>
-        <button class="pill" onclick="showImg('assets/referral_slip.png', 'Printable Clinical Referral Slip (RV-2026-2264): Includes EHR verification QR badge, uncertainty warning, Grad-CAM overlay, and ophthalmologist sign-off.', this)">2. Clinical Referral Slip</button>
-        <button class="pill" onclick="showImg('assets/camp_dashboard.png', 'Offline Camp Triage & Hub Sync Dashboard: Auto-sorts rural patients by RED/AMBER/GREEN urgency for district specialist review.', this)">3. Camp Triage Dashboard</button>
-        <button class="pill" onclick="showImg('assets/stress_benchmark.png', 'Field Degradation Stress-Test (N = 299): Quality Gate + CLAHE restores 100.0% safety under low-light and motion-blur conditions.', this)">4. Stress-Test Benchmark</button>
+  <!-- TAB 1: HOSPITAL CAPACITY -->
+  <div class="panel" id="tab1">
+    <div class="card">
+      <div class="card-hdr">
+        <h2>Rural Eye-Care Capacity Intelligence &amp; Overflow Routing</h2>
+        <div class="toolbar">
+          <button class="btn btn-warn" id="surgeBtn" onclick="toggleSurge()">Simulate Urgent Referral Surge (+3 RED Cases)</button>
+        </div>
       </div>
-      <img id="galleryImg" src="assets/ui_demo.png" alt="RuralVision AI Prototype Output" />
-      <div id="galleryCaption" class="caption">
-        Main MATLAB Clinical Interface: Bilateral screening, Grad-CAM explainability, Uncertainty Gate, and Auto-Triage.
-      </div>
+      <div id="bottleneckBanner"></div>
+      <div class="cap-grid" id="capGrid"></div>
+      <div class="notice" style="margin-top:12px;">Illustrative regional facility capacity model &mdash; confirm live retina specialist slots and clinician approval before diverting referrals.</div>
     </div>
   </div>
-</section>
 
-<section style="padding-top:10px;">
-  <div class="container">
-    <h2>Rural Field Degradation Stress-Test Summary (N = 299)</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Evaluation Condition</th>
-          <th>Unprotected Raw CNN Safety</th>
-          <th>RuralVision AI (Quality Gate + CLAHE)</th>
-          <th>Clinical Impact</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Clean Clinic Baseline</strong></td>
-          <td>89.6% Referable Accuracy</td>
-          <td>89.6% Referable Accuracy</td>
-          <td>Zero regression with Grad-CAM &amp; uncertainty gating</td>
-        </tr>
-        <tr>
-          <td><strong>Low-Light Capture (45% Dimming)</strong></td>
-          <td>79.9% (20.1% silent misses)</td>
-          <td><strong>100.0% Safety Rate</strong></td>
-          <td>Lab-space CLAHE + illumination gate prevents false clearances</td>
-        </tr>
-        <tr>
-          <td><strong>Motion-Blur Capture (Handheld Shake)</strong></td>
-          <td>92.2% (7.8% silent misses)</td>
-          <td><strong>100.0% Safety Rate</strong></td>
-          <td>Laplacian focus gate coaches operator to stabilize &amp; recapture</td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- TAB 2: PRIVACY-SAFE TRANSPORT POOLING -->
+  <div class="panel" id="tab2">
+    <div class="card">
+      <div class="card-hdr">
+        <h2>Privacy-Safe Community Transport Pooling Manifest</h2>
+        <div class="toolbar">
+          <button class="btn btn-primary" onclick="window.print()">Print Driver Pickup Manifest</button>
+        </div>
+      </div>
+      <div class="notice notice-priv"><b>Privacy Firewall Active:</b> Driver manifests strictly exclude DR severity grade, retinal images, HbA1c, blood pressure, and medical history. Only pickup village, patient code/alias, target date, and destination hospital are displayed.</div>
+      <div id="transportContainer"></div>
+    </div>
   </div>
-</section>
 
-<footer>
-  RuralVision AI &bull; Built in MATLAB &amp; Simulink &bull; Internal Prototype Evaluation (Not Yet Prospectively Clinically Validated)
-</footer>
+  <!-- TAB 3: IMPACT, EVIDENCE & SYNC AUDIT -->
+  <div class="panel" id="tab3">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-hdr"><h2>Observed Camp Metrics (Live Local Queue)</h2><span class="tag t-blue">Observed Data</span></div>
+        <div id="obsMetrics"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><h2>Modeled Health Economics (Assumption-Based)</h2><span class="tag t-amber">Modeled Estimate</span></div>
+        <div id="modMetrics"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <h2>Offline-First Sync Engine &amp; Audit History</h2>
+        <div class="toolbar">
+          <span class="tag t-green" id="syncHealthTag">Zero-PII Sync</span>
+          <button class="btn btn-primary" onclick="downloadFhirBundle()">Download ABDM FHIR R4 Prototype JSON</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;"><table id="auditTable"></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CLINICAL AI & VALIDATION PROOF -->
+  <div class="panel" id="tab4">
+    <div class="card">
+      <div class="card-hdr">
+        <h2>Held-Out Clinical Validation, Calibration &amp; Quality-Gate Proof</h2>
+        <div class="toolbar">
+          <span class="tag t-blue">Held-Out Test Split (N = 208)</span>
+          <button class="btn btn-primary" onclick="downloadFhirBundle()">Download ABDM FHIR R4 JSON</button>
+        </div>
+      </div>
+      <div class="notice notice-warn">
+        <b>Intended Clinical Use &amp; Guardrails:</b> RuralVision AI is a <b>human-in-the-loop primary screening triage and care-coordination aid</b> aligned with VISION 2020 India (2025) and RSSDI&ndash;VRSI pathways. It is <b>not an autonomous diagnostic device</b>, cannot exclude DME from 2D fundus photos alone (secondary OCT required), and is designed around DPDP privacy principles &amp; ABDM FHIR R4 v6.5.0 (sandbox onboarding &amp; clinical audit pending).
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi" style="border-top-color:#0F766E"><div class="lbl">Referable DR Sensitivity</div><div class="val">91.5%</div><div class="sub">108/118 &bull; 95% CI: 85.1%&ndash;95.3%</div></div>
+        <div class="kpi" style="border-top-color:#4F46E5"><div class="lbl">Referable DR Specificity</div><div class="val">83.3%</div><div class="sub">75/90 &bull; 95% CI: 74.3%&ndash;89.6%</div></div>
+        <div class="kpi" style="border-top-color:#0369A1"><div class="lbl">Post-Calibration ECE</div><div class="val">7.68%</div><div class="sub">T = 1.6829 (down from 18.15%)</div></div>
+        <div class="kpi" style="border-top-color:#D97706"><div class="lbl">5-Class Exact Accuracy</div><div class="val">57.7%</div><div class="sub">Reported separately from triage</div></div>
+        <div class="kpi" style="border-top-color:#DC2626"><div class="lbl">Quality Gate Stress Test</div><div class="val">97.1% / 100%</div><div class="sub">Clean pass / Blur rej. (98.6% glare)</div></div>
+      </div>
+
+      <div class="proof-grid">
+        <div class="proof-item">
+          <h3>Executive Command Centre (4-Pillar Platform)</h3>
+          <img class="proof-img" src="assets/Cordination_evidence.jpeg" alt="RuralVision AI Command Centre" onerror="this.style.display='none'">
+          <p>Unifies 2-field retinal protocol, calibrated AI trust, human-in-the-loop adjudication, and offline ABDM FHIR R4 readiness.</p>
+        </div>
+        <div class="proof-item">
+          <h3>Live PHC Screening UI (Bilateral Scans + Grad-CAM)</h3>
+          <img class="proof-img" src="assets/ui_demo.jpeg" alt="RuralVision AI MATLAB App UI" onerror="this.style.display='none'">
+          <p>Real-time image quality gating, calibrated confidence display, Grad-CAM explainability overlay, and hub clinician sign-off.</p>
+        </div>
+        <div class="proof-item">
+          <h3>AI Trust &amp; Safety Passport (V1.5)</h3>
+          <img class="proof-img" src="assets/ai_safety_passport.jpeg" alt="AI Trust and Safety Passport" onerror="this.style.display='none'">
+          <p>Documents exact split separation (Val N=208 &rarr; Test N=208), uncertainty escalation (&lt;55% conf / &lt;12% margin), and explicit limitations.</p>
+        </div>
+        <div class="proof-item">
+          <h3>Calibration Reliability Benchmark (Test N = 208)</h3>
+          <img class="proof-img" src="assets/calibration_reliability_benchmark.jpeg" alt="Calibration Reliability Benchmark" onerror="this.style.display='none'">
+          <p>Post-hoc temperature scaling fitted on separate Validation split reduces overconfidence error from 18.15% to 7.68%.</p>
+        </div>
+        <div class="proof-item">
+          <h3>Offline Portable Referral Slip + Tokenized QR</h3>
+          <img class="proof-img" src="assets/referral_slip.jpeg" alt="Portable Offline Referral Slip" onerror="this.style.display='none'">
+          <p>Self-contained slip embeds bilateral fundus photos, Grad-CAM attention, systemic risk multipliers, and zero-PII sync QR.</p>
+        </div>
+      </div>
+
+      <details class="exp-box">
+        <summary>Experimental V2.0 R&amp;D Preview: Opportunistic Optic-Disc (vCDR) Screening Module &mdash; Unvalidated (Click to expand)</summary>
+        <p style="font-size:12px;color:#78350F;margin:10px 0;">
+          <b>Disclosure:</b> Excluded from core DR triage claims. Current 224&times;224 DR dataset images are too low-resolution for reliable optic cup calipers; full-resolution clinical validation is scheduled for Phase 1&ndash;2.
+        </p>
+        <img class="proof-img" src="assets/Glaucoma_vCDR.jpeg" alt="Experimental Optic-Disc Screening Module" style="max-width:760px;" onerror="this.style.display='none'">
+      </details>
+    </div>
+  </div>
+
+  <div class="foot">
+    RuralVision AI Coordination Prototype &bull; Generated <span id="genLbl"></span> &bull; Human-in-the-Loop Triage Aid (Synthetic Demonstration Data) &bull; IIT Guwahati Startup Expo 2027
+  </div>
+</div>
 
 <script>
-  const cases = {
-    1: {
-      bannerClass: "banner-red",
-      bannerText: "RED - URGENT REFERRAL (< 2 Weeks)  ||  Worse Eye: Proliferative DR (Right Eye)",
-      patientHTML: "<strong>ID:</strong> RV-2026-2264 &nbsp;|&nbsp; <strong>Name:</strong> Ramesh Kumar (58 yrs)<br><strong>Diabetes:</strong> 12.0 yrs &nbsp;|&nbsp; <strong>HbA1c:</strong> 8.9% &nbsp;|&nbsp; <strong>BP:</strong> 148/92 mmHg<br><strong>Previous History:</strong> Mild NPDR (2025-11-15) &rarr; Rapid Progression",
-      eyesHTML: `
-        <div class="eye-row"><span><strong>Left Eye:</strong> Acceptable (Focus 0.0002)</span><span class="tag-uncertain">UNCERTAIN (40.1%) - Refer</span></div>
-        <div class="eye-row"><span><strong>Right Eye:</strong> Acceptable (Focus 0.0005)</span><span class="tag-red">Proliferative DR (99.7%)</span></div>
-      `,
-      doctorHTML: "<strong>Status:</strong> Confirmed &mdash; Dr. K. Subramanian (Hub Ophthalmologist)<br><strong>Follow-Up Date:</strong> 2026-12-06 &nbsp;|&nbsp; <strong>Center:</strong> District Hub Eye Hospital",
-      reports: {
-        en: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-2264 | Name: Ramesh Kumar | Age: 58\nDiabetes duration: 12.0 years | HbA1c: 8.9 %\nBlood glucose: 235.0 mg/dL | Blood pressure: 148 / 92 mmHg\n\nLeft Eye: UNCERTAIN (Severe NPDR?) - Refer Specialist (Conf: 40.06%)\nRight Eye: Proliferative DR (Conf: 99.67%)\nWorse Eye: Proliferative DR (Right Eye)\nTriage Urgency: RED - URGENT REFERRAL (< 2 Weeks)\nRecommended Follow-Up Date: 2026-12-06\n\nDoctor Review: Confirmed by Dr. K. Subramanian\nIMPORTANT: AI screening support only. Final diagnosis confirmed by ophthalmologist.`,
-        ta: `RURALVISION AI - கண் விழித்திரை பரிசோதனை அறிக்கை\n\n🔴 சிவப்பு எச்சரிக்கை (RED): உடனடி கண் மருத்துவர் பரிசோதனை அவசியம் (< 2 வாரங்கள்)\n\nநோயாளி ID: RV-2026-2264 | பெயர்: Ramesh Kumar | வயது: 58\nசர்க்கரை நோய் காலம்: 12.0 ஆண்டுகள் | HbA1c: 8.9 %\nஇரத்த சர்க்கரை: 235.0 mg/dL | இரத்த அழுத்தம் (BP): 148 / 92 mmHg\n\nஇடது கண்: UNCERTAIN (Severe NPDR?) - மருத்துவர் ஆய்வு அவசியம் (40.06%)\nவலது கண்: Proliferative DR (நம்பகத்தன்மை: 99.67 %)\nமுன்னுரிமை நிலை: RED - URGENT REFERRAL (< 2 Weeks)\nஅடுத்த பரிசோதனை தேதி: 2026-12-06\n\nமருத்துவர் ஆய்வு: Confirmed (Dr. K. Subramanian)\nமுக்கிய குறிப்பு: இது AI ஆரம்பகட்ட பரிசோதனை முடிவு மட்டுமே; கண் மருத்துவரின் இறுதி ஆலோசனை அவசியம்.`,
-        tg: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-2264 | Name: Ramesh Kumar | Age: 58\nDiabetes duration: 12.0 years | HbA1c: 8.9 %\nBlood pressure: 148 / 92 mmHg\n\nLeft Eye: UNCERTAIN (Severe NPDR?) - Refer Specialist\nRight Eye: Proliferative DR (99.67%)\nTriage Urgency: RED - URGENT REFERRAL (< 2 Weeks)\nFollow-up Date: 2026-12-06\n\nIMPORTANT: Idhu AI screening/support result mattum. Final diagnosis ophthalmologist confirm panna vendum.`
-      }
-    },
-    2: {
-      bannerClass: "banner-amber",
-      bannerText: "AMBER - CLOSE MONITORING (6 Months)  ||  Mild NPDR + Uncontrolled Systemic Multipliers",
-      patientHTML: "<strong>ID:</strong> RV-2026-4108 &nbsp;|&nbsp; <strong>Name:</strong> Lakshmi Devi (64 yrs)<br><strong>Diabetes:</strong> 11.0 yrs &nbsp;|&nbsp; <strong>HbA1c:</strong> 9.6% &nbsp;|&nbsp; <strong>BP:</strong> 162/96 mmHg<br><strong>Previous History:</strong> No DR (2025-10-10)",
-      eyesHTML: `
-        <div class="eye-row"><span><strong>Left Eye:</strong> Acceptable (Focus 0.0004)</span><span class="tag-amber">Mild NPDR (88.4%)</span></div>
-        <div class="eye-row"><span><strong>Right Eye:</strong> Acceptable (Focus 0.0004)</span><span class="tag-green">No Apparent DR (94.2%)</span></div>
-      `,
-      doctorHTML: "<strong>Status:</strong> Confirmed &mdash; Dr. K. Subramanian (Hub Ophthalmologist)<br><strong>Follow-Up Date:</strong> 2027-05-21 &nbsp;|&nbsp; <strong>Action:</strong> Tighten HbA1c &amp; BP control; re-screen in 6 months",
-      reports: {
-        en: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-4108 | Name: Lakshmi Devi | Age: 64\nDiabetes duration: 11.0 years | HbA1c: 9.6 %\nBlood pressure: 162 / 96 mmHg\n\nLeft Eye: Mild NPDR (Conf: 88.40%)\nRight Eye: No Apparent DR (Conf: 94.20%)\nTriage Urgency: AMBER - CLOSE MONITORING (6 Months)\nRecommended Follow-Up Date: 2027-05-21\nClinical Note: Mild NPDR escalated from annual to 6-month review due to HbA1c 9.6% and BP 162/96 mmHg.`,
-        ta: `RURALVISION AI - கண் விழித்திரை பரிசோதனை அறிக்கை\n\n🟡 மஞ்சள் எச்சரிக்கை (AMBER): 6 மாதங்களுக்கு ஒருமுறை தொடர் கண்காணிப்பு அவசியம்\n\nநோயாளி ID: RV-2026-4108 | பெயர்: Lakshmi Devi | வயது: 64\nசர்க்கரை நோய் காலம்: 11.0 ஆண்டுகள் | HbA1c: 9.6 %\nஇரத்த அழுத்தம் (BP): 162 / 96 mmHg\n\nஇடது கண்: Mild NPDR (88.40%) | வலது கண்: No Apparent DR (94.20%)\nஅடுத்த பரிசோதனை தேதி: 2027-05-21\nமுக்கிய குறிப்பு: சர்க்கரை அளவு (HbA1c) மற்றும் இரத்த அழுத்தத்தை கட்டுக்குள் வைக்கவும்.`,
-        tg: `RURALVISION AI - SCREENING REPORT\n\nPatient ID: RV-2026-4108 | Name: Lakshmi Devi | Age: 64\nHbA1c: 9.6 % | BP: 162 / 96 mmHg\n\nLeft Eye: Mild NPDR | Right Eye: No Apparent DR\nTriage Urgency: AMBER - CLOSE MONITORING (6 Months)\nFollow-up Date: 2027-05-21\nNote: HbA1c & BP high-ah irukku; 6 months-la thirumba retina check pannunga.`
-      }
+const RV_DATA = {
+  "generatedAt": "2026-11-27 20:51:00",
+  "campId": "RV-TN-01",
+  "cohort": [
+    {"recordId":"RV-C376AD","dedupKey":"charu latha|RV-TN-01|RED|2026-12-07","syncToken":"RV-SYNC-C376AD31","patientCode":"CL-C376","localAlias":"Charu L.","village":"Ambasamudram","campId":"RV-TN-01","tier":"RED","grade":"Proliferative DR","followUpDate":"2026-12-07","hba1c":9.2,"sbp":148,"durYrs":12,"isEscalated":true,"docVerified":true,"destFacilityId":"FAC-TVL-01","destFacility":"Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)","backupFacility":"Aravind Eye Hospital, Tirunelveli (Vitreo-Retina Clinic)","distKm":18,"dropoutScore":85,"rescuePriority":"HIGH RESCUE PRIORITY","ashaAction":"Assign ASHA outreach within 48 hrs + check community transport support.","outreachStatus":"Contacted","transportNeeded":true,"syncState":"SYNCED","retryCount":1,"syncPayload":"RVAI-PRIV|REF:RV-C376AD|CAMP:RV-TN-01|TOK:RV-SYNC-C376AD31|TIER:RED|FAC:FAC-TVL-01|AUTH:HUB-PIN"},
+    {"recordId":"RV-ADEE7C","dedupKey":"murugan k|RV-TN-01|RED|2026-12-06","syncToken":"RV-SYNC-ADEE7CFF","patientCode":"MK-ADEE","localAlias":"Murugan K.","village":"Cheranmahadevi","campId":"RV-TN-01","tier":"RED","grade":"Severe NPDR","followUpDate":"2026-12-06","hba1c":8.9,"sbp":144,"durYrs":11,"isEscalated":true,"docVerified":false,"destFacilityId":"FAC-TVL-01","destFacility":"Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)","backupFacility":"Aravind Eye Hospital, Tirunelveli (Vitreo-Retina Clinic)","distKm":18,"dropoutScore":100,"rescuePriority":"HIGH RESCUE PRIORITY","ashaAction":"Assign ASHA outreach within 48 hrs + check community transport support.","outreachStatus":"Pending Outreach","transportNeeded":true,"syncState":"SYNCED","retryCount":0,"syncPayload":"RVAI-PRIV|REF:RV-ADEE7C|CAMP:RV-TN-01|TOK:RV-SYNC-ADEE7CFF|TIER:RED|FAC:FAC-TVL-01|AUTH:HUB-PIN"},
+    {"recordId":"RV-E179FE","dedupKey":"lakshmi devi|RV-TN-01|AMBER|2026-12-22","syncToken":"RV-SYNC-E179FE53","patientCode":"LD-E179","localAlias":"Lakshmi D.","village":"Ambasamudram","campId":"RV-TN-01","tier":"AMBER","grade":"Moderate NPDR","followUpDate":"2026-12-22","hba1c":8.6,"sbp":138,"durYrs":9,"isEscalated":false,"docVerified":true,"destFacilityId":"FAC-TVL-03","destFacility":"Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)","backupFacility":"Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)","distKm":9,"dropoutScore":35,"rescuePriority":"MODERATE OUTREACH","ashaAction":"ASHA phone check within 7 days + confirm hospital appointment slot.","outreachStatus":"Booked","transportNeeded":true,"syncState":"SYNCED","retryCount":0,"syncPayload":"RVAI-PRIV|REF:RV-E179FE|CAMP:RV-TN-01|TOK:RV-SYNC-E179FE53|TIER:AMBER|FAC:FAC-TVL-03|AUTH:HUB-PIN"},
+    {"recordId":"RV-FA792F","dedupKey":"senthil nathan|RV-TN-01|AMBER|2026-12-24","syncToken":"RV-SYNC-FA792FBC","patientCode":"SN-FA79","localAlias":"Senthil N.","village":"Kallidaikurichi","campId":"RV-TN-01","tier":"AMBER","grade":"Moderate NPDR","followUpDate":"2026-12-24","hba1c":7.9,"sbp":142,"durYrs":8,"isEscalated":false,"docVerified":true,"destFacilityId":"FAC-TVL-03","destFacility":"Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)","backupFacility":"Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)","distKm":9,"dropoutScore":35,"rescuePriority":"MODERATE OUTREACH","ashaAction":"ASHA phone check within 7 days + confirm hospital appointment slot.","outreachStatus":"Consult Completed","transportNeeded":false,"syncState":"SYNCED","retryCount":0,"syncPayload":"RVAI-PRIV|REF:RV-FA792F|CAMP:RV-TN-01|TOK:RV-SYNC-FA792FBC|TIER:AMBER|FAC:FAC-TVL-03|AUTH:HUB-PIN"},
+    {"recordId":"RV-B6079C","dedupKey":"anitha r|RV-TN-01|GREEN|2027-11-23","syncToken":"RV-SYNC-B6079C5C","patientCode":"AR-B607","localAlias":"Anitha R.","village":"Vikramasingapuram","campId":"RV-TN-01","tier":"GREEN","grade":"No DR","followUpDate":"2027-11-23","hba1c":6.4,"sbp":118,"durYrs":3,"isEscalated":false,"docVerified":true,"destFacilityId":"FAC-PHC-00","destFacility":"Local Rural PHC / Vision Centre","backupFacility":"Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)","distKm":0,"dropoutScore":0,"rescuePriority":"ROUTINE FOLLOW-UP","ashaAction":"Standard 12-month local PHC review (clinician-gated). No district travel required.","outreachStatus":"Routine PHC Follow-Up","transportNeeded":false,"syncState":"SYNCED","retryCount":0,"syncPayload":"RVAI-PRIV|REF:RV-B6079C|CAMP:RV-TN-01|TOK:RV-SYNC-B6079C5C|TIER:GREEN|FAC:FAC-PHC-00|AUTH:HUB-PIN"},
+    {"recordId":"RV-D627E5","dedupKey":"selvamani p|RV-TN-01|GREEN|2027-11-23","syncToken":"RV-SYNC-D627E542","patientCode":"SP-D627","localAlias":"Selvamani P.","village":"Papanasam","campId":"RV-TN-01","tier":"GREEN","grade":"Mild NPDR","followUpDate":"2027-11-23","hba1c":6.9,"sbp":124,"durYrs":4,"isEscalated":false,"docVerified":true,"destFacilityId":"FAC-PHC-00","destFacility":"Local Rural PHC / Vision Centre","backupFacility":"Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)","distKm":0,"dropoutScore":0,"rescuePriority":"ROUTINE FOLLOW-UP","ashaAction":"Standard 12-month local PHC review (clinician-gated). No district travel required.","outreachStatus":"Routine PHC Follow-Up","transportNeeded":false,"syncState":"SYNCED","retryCount":0,"syncPayload":"RVAI-PRIV|REF:RV-D627E5|CAMP:RV-TN-01|TOK:RV-SYNC-D627E542|TIER:GREEN|FAC:FAC-PHC-00|AUTH:HUB-PIN"}
+  ],
+  "facilities": [
+    {"id":"FAC-TVL-01","name":"Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)","tier":"Public Tertiary Hub","service":"Retina & Laser Services","hasRetina":true,"distKm":18,"dailySlots":12,"usedSlots":9},
+    {"id":"FAC-TVL-02","name":"Aravind Eye Hospital, Tirunelveli (Vitreo-Retina Clinic)","tier":"Tertiary Specialty / Subsidized","service":"Vitreo-Retina & Surgical Care","hasRetina":true,"distKm":21,"dailySlots":20,"usedSlots":14},
+    {"id":"FAC-TVL-03","name":"Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)","tier":"Secondary Eye Unit","service":"Ophthalmologist Review","hasRetina":false,"distKm":9,"dailySlots":10,"usedSlots":4},
+    {"id":"FAC-PHC-00","name":"Local Rural PHC / Vision Centre","tier":"Primary Screening","service":"Annual Retinal Screening","hasRetina":false,"distKm":0,"dailySlots":50,"usedSlots":12}
+  ],
+  "syncStats": {"total":6,"queued":0,"retryPending":0,"synced":6,"duplicatesPrevented":1,"lastSyncAt":"2026-11-23 17:34:33"},
+  "auditRows": [
+    {"ts":"2026-11-23 17:34:33","ev":"SYNCED_TO_HUB","recId":"RV-D627E5","tok":"RV-SYNC-D627E542","state":"SYNCED","detail":"Tokenized record synced to District Hub"},
+    {"ts":"2026-11-23 17:34:33","ev":"SYNCED_TO_HUB","recId":"RV-B6079C","tok":"RV-SYNC-B6079C5C","state":"SYNCED","detail":"Tokenized record synced to District Hub"},
+    {"ts":"2026-11-23 17:34:33","ev":"SYNCED_TO_HUB","recId":"RV-FA792F","tok":"RV-SYNC-FA792FBC","state":"SYNCED","detail":"Tokenized record synced to District Hub"},
+    {"ts":"2026-11-23 17:34:33","ev":"SYNCED_TO_HUB","recId":"RV-E179FE","tok":"RV-SYNC-E179FE53","state":"SYNCED","detail":"Tokenized record synced to District Hub"},
+    {"ts":"2026-11-23 17:34:33","ev":"SYNCED_TO_HUB","recId":"RV-ADEE7C","tok":"RV-SYNC-ADEE7CFF","state":"SYNCED","detail":"Tokenized record synced to District Hub"},
+    {"ts":"2026-11-23 17:34:33","ev":"RETRY_RECOVERED_SYNCED","recId":"RV-C376AD","tok":"RV-SYNC-C376AD31","state":"SYNCED","detail":"Recovered after 1 retries (zero PII payload)"},
+    {"ts":"2026-11-23 17:34:33","ev":"UPLOAD_FAILED_RETRY","recId":"RV-C376AD","tok":"RV-SYNC-C376AD31","state":"RETRY_PENDING","detail":"Network timeout (retry #1)"},
+    {"ts":"2026-11-23 17:34:33","ev":"ENQUEUED_OFFLINE","recId":"RV-D627E5","tok":"RV-SYNC-D627E542","state":"QUEUED_OFFLINE","detail":"Tier:GREEN|Dest:Local Rural PHC / Vision Centre|Rescue:0"},
+    {"ts":"2026-11-23 17:34:33","ev":"ENQUEUED_OFFLINE","recId":"RV-B6079C","tok":"RV-SYNC-B6079C5C","state":"QUEUED_OFFLINE","detail":"Tier:GREEN|Dest:Local Rural PHC / Vision Centre|Rescue:0"},
+    {"ts":"2026-11-23 17:34:33","ev":"ENQUEUED_OFFLINE","recId":"RV-FA792F","tok":"RV-SYNC-FA792FBC","state":"QUEUED_OFFLINE","detail":"Tier:AMBER|Dest:Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)|Rescue:35"},
+    {"ts":"2026-11-23 17:34:32","ev":"ENQUEUED_OFFLINE","recId":"RV-E179FE","tok":"RV-SYNC-E179FE53","state":"QUEUED_OFFLINE","detail":"Tier:AMBER|Dest:Sub-District Govt. Eye Unit (Taluk Ophthalmology Hub)|Rescue:35"},
+    {"ts":"2026-11-23 17:34:32","ev":"ENQUEUED_OFFLINE","recId":"RV-ADEE7C","tok":"RV-SYNC-ADEE7CFF","state":"QUEUED_OFFLINE","detail":"Tier:RED|Dest:Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)|Rescue:100"},
+    {"ts":"2026-11-23 17:34:32","ev":"ENQUEUED_OFFLINE","recId":"RV-C376AD","tok":"RV-SYNC-C376AD31","state":"QUEUED_OFFLINE","detail":"Tier:RED|Dest:Govt. Tirunelveli Medical College Hospital (Dept. of Ophthalmology)|Rescue:85"},
+    {"ts":"2026-11-23 17:34:32","ev":"DEDUP_MERGED","recId":"RV-C376AD","tok":"RV-SYNC-C376AD31","state":"SYNCED","detail":"Duplicate slip merged without creating second queue entry"}
+  ]
+};
+
+const SAMPLE_FHIR_BUNDLE = {
+  resourceType: "Bundle",
+  id: "rvai-fhir-RV-C376AD",
+  meta: {
+    lastUpdated: "2026-11-24T06:52:15+05:30",
+    tag: [{
+      system: "https://ruralvision.ai/status",
+      code: "PROTOTYPE-SANDBOX-PENDING",
+      display: "ABDM FHIR R4 v6.5.0 Schema Prototype - Not Production ABDM Certified"
+    }]
+  },
+  type: "document",
+  timestamp: "2026-11-24T06:52:15+05:30",
+  entry: [{
+    fullUrl: "urn:uuid:comp-RV-C376AD",
+    resource: {
+      resourceType: "Composition",
+      id: "comp-RV-C376AD",
+      meta: { profile: ["https://nrces.in/ndhm/fhir/r4/StructureDefinition/DiagnosticReportRecord"] },
+      status: "preliminary",
+      type: { coding: [{ system: "http://snomed.info/sct", code: "4241000179101", display: "Laboratory/Imaging diagnostic report" }] },
+      subject: { reference: "Patient/CL-C376" },
+      title: "RuralVision AI Retinal Screening & Referral Bundle (Tokenized Zero-PII)"
     }
-  };
+  }]
+};
 
-  let currentCase = 1;
-  let currentLang = 'en';
+const toArr = (x) => Array.isArray(x) ? x : (x ? [x] : []);
+let cohort = toArr(RV_DATA.cohort);
+const facilities = toArr(RV_DATA.facilities);
+const auditRows = toArr(RV_DATA.auditRows);
+const syncStats = RV_DATA.syncStats || {};
+let activeFilter = "ALL";
+let surgeActive = false;
 
-  function renderSim() {
-    const c = cases[currentCase];
-    const banner = document.getElementById('triageBanner');
-    banner.className = 'triage-banner ' + c.bannerClass;
-    banner.textContent = c.bannerText;
-    document.getElementById('patientMeta').innerHTML = c.patientHTML;
-    document.getElementById('eyeFindings').innerHTML = c.eyesHTML;
-    document.getElementById('doctorMeta').innerHTML = c.doctorHTML;
-    document.getElementById('reportBox').textContent = c.reports[currentLang];
+function tierClass(t) {
+  const u = String(t || "").toUpperCase();
+  if (u.includes("RED")) return "t-red";
+  if (u.includes("AMBER")) return "t-amber";
+  return "t-green";
+}
+function isReferral(r) {
+  const u = String(r.tier || "").toUpperCase();
+  return u.includes("RED") || u.includes("AMBER");
+}
+function switchTab(idx) {
+  for (let i = 0; i < 5; i++) {
+    document.getElementById("tab" + i).classList.toggle("active", i === idx);
+    document.getElementById("tbtn" + i).classList.toggle("active", i === idx);
   }
-
-  function selectCase(num) {
-    currentCase = num;
-    document.getElementById('case1Btn').classList.toggle('active', num === 1);
-    document.getElementById('case2Btn').classList.toggle('active', num === 2);
-    renderSim();
+}
+function setFilter(f) {
+  activeFilter = f;
+  ["ALL","RESCUE","PENDING","DONE"].forEach((k) => {
+    document.getElementById("fp" + k).classList.toggle("active", k === f);
+  });
+  renderAsha();
+}
+function updateStage(recId, newStage) {
+  const r = cohort.find((x) => x.recordId === recId);
+  if (!r) return;
+  r.outreachStatus = newStage;
+  if (newStage === "Consult Completed" || newStage === "Routine PHC Follow-Up") {
+    r.transportNeeded = false;
   }
-
-  function selectLang(lang) {
-    currentLang = lang;
-    document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
-    document.getElementById('langTaBtn').classList.toggle('active', lang === 'ta');
-    document.getElementById('langTgBtn').classList.toggle('active', lang === 'tg');
-    renderSim();
+  renderAll();
+}
+function toggleTransport(recId, checked) {
+  const r = cohort.find((x) => x.recordId === recId);
+  if (!r) return;
+  r.transportNeeded = !!checked;
+  renderAll();
+}
+function toggleSurge() {
+  surgeActive = !surgeActive;
+  const btn = document.getElementById("surgeBtn");
+  btn.textContent = surgeActive ? "Reset Referral Surge Simulation" : "Simulate Urgent Referral Surge (+3 RED Cases)";
+  renderCapacity();
+}
+function speakAsha(recId, lang, tries) {
+  const r = cohort.find((x) => x.recordId === recId);
+  if (!r || !window.speechSynthesis) return;
+  const st = document.getElementById("voiceStatus");
+  tries = tries || 0;
+  const taMsg = `ஆஷா பணியாளர் வழிகாட்டுதல். ${r.localAlias}, ${r.village}. ${r.destFacility} மருத்துவமனைக்கு ${r.followUpDate} தேதிக்குள் செல்ல உதவுங்கள்.`;
+  const enMsg = `ASHA outreach for ${r.localAlias} from ${r.village}. Priority ${r.rescuePriority}. Assist patient to visit ${r.destFacility} before ${r.followUpDate}.`;
+  window.speechSynthesis.cancel();
+  if (lang === "ta") {
+    const vs = window.speechSynthesis.getVoices();
+    if (!vs.length && tries < 6) {
+      st.textContent = " | Loading Tamil voice...";
+      setTimeout(() => speakAsha(recId, "ta", tries + 1), 150);
+      return;
+    }
+    const tv = vs.find((v) => /^ta(-|_|$)/i.test(v.lang) || /tamil/i.test(v.name));
+    if (tv) {
+      const u = new SpeechSynthesisUtterance(taMsg);
+      u.voice = tv; u.lang = "ta-IN"; u.rate = 0.92;
+      st.textContent = ` | Speaking Tamil (ta-IN) for ${r.localAlias}...`;
+      u.onend = () => { st.textContent = " | Audio complete"; };
+      window.speechSynthesis.speak(u);
+      return;
+    }
+    st.textContent = ` | Tamil voice unavailable in this browser (works best in Edge) - speaking English...`;
+  } else {
+    st.textContent = ` | Speaking English for ${r.localAlias}...`;
   }
-
-  function showImg(src, caption, btn) {
-    document.getElementById('galleryImg').src = src;
-    document.getElementById('galleryCaption').textContent = caption;
-    btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
+  const u2 = new SpeechSynthesisUtterance(enMsg);
+  u2.lang = "en-IN"; u2.rate = 0.95;
+  u2.onend = () => { st.textContent = " | Audio complete"; };
+  window.speechSynthesis.speak(u2);
+}
+function exportCohortJson() {
+  const blob = new Blob([JSON.stringify({ updatedAt: new Date().toISOString(), cohort }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ruralvision_asha_outreach_export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function downloadFhirBundle() {
+  const blob = new Blob([JSON.stringify(SAMPLE_FHIR_BUNDLE, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "RuralVision_ABDM_FHIR_Bundle.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function renderTopKpis() {
+  const total = cohort.length;
+  const refs = cohort.filter(isReferral);
+  const highRescue = refs.filter((r) => Number(r.dropoutScore) >= 60 && r.outreachStatus !== "Consult Completed").length;
+  const completed = refs.filter((r) => r.outreachStatus === "Consult Completed").length;
+  const pooled = refs.filter((r) => r.transportNeeded && r.outreachStatus !== "Consult Completed").length;
+  const closurePct = refs.length ? Math.round((completed / refs.length) * 100) : 0;
+  document.getElementById("campLbl").textContent = RV_DATA.campId || "RV-TN-01";
+  document.getElementById("genLbl").textContent = RV_DATA.generatedAt || "";
+  document.getElementById("syncBadge").textContent = `Sync: ${syncStats.synced || 0}/${syncStats.total || total} Synced (${syncStats.duplicatesPrevented || 0} Dedup)`;
+  document.getElementById("topKpis").innerHTML = [
+    { lbl:"Patients Screened", val:total, sub:"Tirunelveli PHC Camp", col:"#0F766E" },
+    { lbl:"Active Referrals", val:refs.length, sub:"RED Urgent + AMBER Priority", col:"#0369A1" },
+    { lbl:"High Rescue Alerts", val:highRescue, sub:"ASHA 48-hr priority outreach", col:"#DC2626" },
+    { lbl:"Referral Closure", val:`${completed}/${refs.length} (${closurePct}%)`, sub:"Observed consult completions", col:"#16A34A" },
+    { lbl:"Transport Pooled", val:pooled, sub:"Privacy-safe shared pickup", col:"#D97706" }
+  ].map((k) => `<div class="kpi" style="border-top-color:${k.col}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join("");
+}
+function renderAsha() {
+  const sorted = [...cohort].sort((a, b) => Number(b.dropoutScore || 0) - Number(a.dropoutScore || 0));
+  const filtered = sorted.filter((r) => {
+    if (activeFilter === "RESCUE") return isReferral(r) && Number(r.dropoutScore) >= 60 && r.outreachStatus !== "Consult Completed";
+    if (activeFilter === "PENDING") return isReferral(r) && r.outreachStatus !== "Consult Completed";
+    if (activeFilter === "DONE") return r.outreachStatus === "Consult Completed" || r.outreachStatus === "Routine PHC Follow-Up";
+    return true;
+  });
+  const stages = ["Pending Outreach","Contacted","Booked","Consult Completed","Routine PHC Follow-Up"];
+  const rows = filtered.map((r) => {
+    const opts = stages.map((s) => `<option value="${s}" ${r.outreachStatus === s ? "selected" : ""}>${s}</option>`).join("");
+    const pCls = Number(r.dropoutScore) >= 60 ? "t-red" : (Number(r.dropoutScore) >= 35 ? "t-amber" : "t-green");
+    const disTr = !isReferral(r) || r.outreachStatus === "Consult Completed" ? "disabled" : "";
+    return `<tr>
+      <td><b>${r.localAlias}</b><br><span style="font-size:11px;color:#64748B;">${r.patientCode} &bull; ${r.village}</span></td>
+      <td><span class="tag ${tierClass(r.tier)}">${r.tier}</span><br><span style="font-size:11px;color:#475569;">${r.grade}</span></td>
+      <td><span class="tag ${pCls}">${r.rescuePriority} (${r.dropoutScore})</span><br><span style="font-size:11px;color:#475569;">${r.ashaAction}</span></td>
+      <td><b>${r.destFacility}</b><br><span style="font-size:11px;color:#64748B;">${r.distKm} km &bull; Due: ${r.followUpDate}</span></td>
+      <td><select class="stage-sel" data-id="${r.recordId}" onchange="updateStage(this.dataset.id, this.value)">${opts}</select></td>
+      <td style="text-align:center;"><label style="font-size:11.5px;cursor:pointer;"><input type="checkbox" data-id="${r.recordId}" ${r.transportNeeded ? "checked" : ""} ${disTr} onchange="toggleTransport(this.dataset.id, this.checked)"> Needed</label></td>
+      <td><button class="btn btn-ta" data-id="${r.recordId}" data-lang="ta" onclick="speakAsha(this.dataset.id, this.dataset.lang)">தமிழில்</button> <button class="btn" data-id="${r.recordId}" data-lang="en" onclick="speakAsha(this.dataset.id, this.dataset.lang)">EN</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("ashaTable").innerHTML = `<thead><tr><th>Patient &amp; Village</th><th>Triage</th><th>Dropout Rescue Priority</th><th>Routed Destination</th><th>ASHA Closure Stage</th><th>Transport</th><th>Voice Guide</th></tr></thead><tbody>${rows || "<tr><td colspan=\"7\">No patients match this filter.</td></tr>"}</tbody>`;
+}
+function renderCapacity() {
+  const incoming = {};
+  cohort.forEach((r) => {
+    if (isReferral(r) && r.outreachStatus !== "Consult Completed") {
+      incoming[r.destFacilityId] = (incoming[r.destFacilityId] || 0) + 1;
+    }
+  });
+  if (surgeActive) {
+    incoming["FAC-TVL-01"] = (incoming["FAC-TVL-01"] || 0) + 3;
   }
-
-  renderSim();
+  let bottlenecks = [];
+  const cards = facilities.map((f) => {
+    const add = incoming[f.id] || 0;
+    const totalUsed = Number(f.usedSlots || 0) + add;
+    const cap = Number(f.dailySlots || 10);
+    const pct = Math.round((totalUsed / cap) * 100);
+    let statusTag = "<span class=\"tag t-green\">Normal Capacity</span>";
+    let barCol = "#16A34A";
+    if (pct >= 100) {
+      statusTag = "<span class=\"tag t-red\">BOTTLENECK - OVERFLOW</span>";
+      barCol = "#DC2626";
+      bottlenecks.push({ fac: f.name, over: totalUsed - cap });
+    } else if (pct >= 80) {
+      statusTag = "<span class=\"tag t-amber\">Near Capacity</span>";
+      barCol = "#D97706";
+    }
+    return `<div class="cap-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><b>${f.name}</b>${statusTag}</div>
+      <div style="font-size:11.5px;color:#475569;margin-top:4px;">${f.tier} &bull; ${f.service} &bull; <b>${f.distKm} km</b></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:${barCol};"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Baseline: ${f.usedSlots} + Camp Pending: <b>${add}</b></span><span><b>${totalUsed}/${cap} slots (${pct}%)</b></span></div>
+    </div>`;
+  }).join("");
+  document.getElementById("capGrid").innerHTML = cards;
+  const bDiv = document.getElementById("bottleneckBanner");
+  if (bottlenecks.length) {
+    bDiv.innerHTML = `<div class="notice notice-alert"><b>Bottleneck Detected:</b> ${bottlenecks[0].fac} exceeds daily retina capacity (+${bottlenecks[0].over} overflow). <b>Recommended Diversion:</b> Route excess urgent RED referrals to <b>Aravind Eye Hospital, Tirunelveli (Vitreo-Retina Clinic)</b> pending clinician confirmation.</div>`;
+  } else {
+    bDiv.innerHTML = `<div class="notice notice-priv"><b>Balanced Load:</b> All regional eye centres are currently within daily slot capacity. Click <b>Simulate Urgent Referral Surge</b> above to preview automatic overflow diversion.</div>`;
+  }
+}
+function renderTransport() {
+  const riders = cohort.filter((r) => isReferral(r) && r.transportNeeded && r.outreachStatus !== "Consult Completed");
+  const container = document.getElementById("transportContainer");
+  if (!riders.length) {
+    container.innerHTML = "<div class=\"notice\">No active transport assistance requests. Check the Transport Needed box on any referral in Tab 1 to build a pooled manifest.</div>";
+    return;
+  }
+  const groups = {};
+  riders.forEach((r) => {
+    const key = r.destFacility;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  });
+  container.innerHTML = Object.keys(groups).map((dest, idx) => {
+    const list = groups[dest];
+    const villages = [...new Set(list.map((x) => x.village))].join(", ");
+    const savedEst = Math.max(0, (list.length - 1) * 280);
+    const rows = list.map((x) => `<tr><td><b>${x.patientCode}</b></td><td>${x.localAlias}</td><td>${x.village}</td><td>${x.followUpDate}</td><td><span class="tag t-green">Clinical Data Stripped</span></td></tr>`).join("");
+    return `<div class="card" style="border-left:4px solid #0F766E;margin-bottom:12px;">
+      <div class="card-hdr">
+        <h2>Shuttle Pool #${idx + 1} &rarr; ${dest}</h2>
+        <span class="tag t-blue">${list.length} Rider(s) &bull; Est. Pooled Savings: Rs ${savedEst}</span>
+      </div>
+      <div style="font-size:12px;color:#475569;margin-bottom:8px;"><b>Pickup Villages:</b> ${villages} &nbsp;|&nbsp; <b>Trip Distance:</b> ${list[0].distKm} km</div>
+      <table><thead><tr><th>Ref Code</th><th>Local Alias</th><th>Pickup Village</th><th>Target Appointment Window</th><th>Privacy Check</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>`;
+  }).join("");
+}
+function renderEvidence() {
+  const total = cohort.length;
+  const refs = cohort.filter(isReferral);
+  const routine = total - refs.length;
+  const completed = refs.filter((r) => r.outreachStatus === "Consult Completed").length;
+  const pooled = refs.filter((r) => r.transportNeeded && r.outreachStatus !== "Consult Completed").length;
+  const routinePct = total ? Math.round((routine / total) * 100) : 0;
+  const compPct = refs.length ? Math.round((completed / refs.length) * 100) : 0;
+  document.getElementById("obsMetrics").innerHTML = [
+    ["Patients Screened (Camp Cohort)", total],
+    ["PHC Routine Follow-Up (GREEN, Clinician-Gated)", `${routine} (${routinePct}%)`],
+    ["Specialist Referrals Generated (RED + AMBER)", refs.length],
+    ["Observed Referrals Completed", `${completed}/${refs.length} (${compPct}%)`],
+    ["Active Transport Assistance Requests", pooled],
+    ["Offline Records Synced / Duplicates Blocked", `${syncStats.synced || 0} synced / ${syncStats.duplicatesPrevented || 0} dedup`]
+  ].map((x) => `<div class="ev-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  const specHrs = (routine * 0.25).toFixed(2);
+  const travelSaved = routine * 450;
+  const scanCost = total * 35;
+  const poolSaved = Math.max(0, (pooled - 1) * 280);
+  document.getElementById("modMetrics").innerHTML = [
+    ["Est. Specialist Time Saved (15 min/routine pt)", `${specHrs} hrs`],
+    ["Est. Patient Travel Avoided (Rs 450/routine pt)", `Rs ${travelSaved}`],
+    ["Est. Screening Unit Cost (Rs 35/scan)", `Rs ${scanCost}`],
+    ["Est. Community Shuttle Pooling Savings", `Rs ${poolSaved}`],
+    ["Methodology Disclaimer", "Assumption-based model (pending pilot)"]
+  ].map((x) => `<div class="ev-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  document.getElementById("syncHealthTag").textContent = `Last Sync: ${syncStats.lastSyncAt || "Local Only"}`;
+  const aRows = auditRows.map((a) => `<tr><td>${a.ts}</td><td><span class="tag t-slate">${a.ev}</span></td><td>${a.recId}</td><td style="font-family:monospace;font-size:11px;">${a.tok}</td><td><span class="tag ${a.state === "SYNCED" ? "t-green" : "t-amber"}">${a.state}</span></td><td>${a.detail}</td></tr>`).join("");
+  document.getElementById("auditTable").innerHTML = `<thead><tr><th>Timestamp</th><th>Event</th><th>Record ID</th><th>Sync Token</th><th>State</th><th>Audit Detail</th></tr></thead><tbody>${aRows || "<tr><td colspan=\"6\">No audit events recorded yet.</td></tr>"}</tbody>`;
+}
+function renderAll() {
+  renderTopKpis();
+  renderAsha();
+  renderCapacity();
+  renderTransport();
+  renderEvidence();
+}
+renderAll();
 </script>
-
 </body>
 </html>
